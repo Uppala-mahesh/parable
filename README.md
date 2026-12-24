@@ -44,6 +44,15 @@ A full personal AI assistant website inspired by Tony Stark's J.A.R.V.I.S. — n
 - Slash commands: `/help`, `/clear`, `/timer`, `/settings`
 - Quick protocol buttons: Daily Briefing, Weather, News, Tasks, Tech Feed, Markets, Humor
 
+### 🧰 Tech stack
+
+| Layer | Tech |
+|---|---|
+| Backend | Node.js + Express (ES modules) |
+| AI | Google AI Studio via OpenAI-compatible endpoint (`gemini-2.5-flash`) with SSE streaming |
+| Frontend | Vanilla HTML/CSS/JS — zero build step |
+| Voice | Web Speech API (recognition + synthesis) |
+
 ## 🚀 Quick Start
 
 ```bash
@@ -51,7 +60,8 @@ npm install
 
 # Configure AI (pick one):
 echo "GEMINI_API_KEY=your_google_ai_studio_key" > .env   # preferred
-# or set OPENAI_API_KEY / OPENAI_BASE_URL env vars
+# or set GOOGLE_API_KEY (Gemini), OPENAI_API_KEY / OPENAI_BASE_URL env vars
+# or ~/.genspark_llm.yaml (google_ai_studio.api_key / openai.api_key)
 
 npm start   # → http://localhost:3000
 ```

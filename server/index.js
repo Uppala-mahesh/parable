@@ -10,11 +10,13 @@ import os from 'os';
 import { fileURLToPath } from 'url';
 import OpenAI from 'openai';
 import yaml from 'js-yaml';
+import dotenv from 'dotenv';
 import { TOOL_DEFS, TOOL_IMPLS } from './tools.js';
 import * as store from './store.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
+dotenv.config({ path: path.join(__dirname, '..', '.env') });
 
 /* ── Load .env (no dotenv dependency) ── */
 (function loadDotEnv() {
@@ -39,23 +41,24 @@ function expandEnv(v) {
 
 function loadConfig() {
   // 1) Google AI Studio (Gemini) — OpenAI-compatible endpoint
-  if (process.env.GEMINI_API_KEY) {
+  const geminiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || null;
+  if (geminiKey) {
     return {
       provider: 'gemini',
-      apiKey: process.env.GEMINI_API_KEY,
-      baseURL: 'https://generativelanguage.googleapis.com/v1beta/openai/',
+      apiKey: geminiKey,
+      baseURL: process.env.GOOGLE_AI_STUDIO_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta/openai/',
       model: process.env.JARVIS_MODEL || 'gemini-2.5-flash',
     };
   }
   // 2) Genspark LLM proxy / generic OpenAI-compatible
-  let apiKey = process.env.GSK_API_KEY || process.env.GSK_TOKEN || null;
-  let baseURL = process.env.OPENAI_BASE_URL || null;
+  let apiKey = process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY || process.env.GSK_API_KEY || process.env.GSK_TOKEN || null;
+  let baseURL = process.env.GOOGLE_AI_STUDIO_BASE_URL || process.env.OPENAI_BASE_URL || null;
   try {
     const cfgPath = path.join(os.homedir(), '.genspark_llm.yaml');
     if (fs.existsSync(cfgPath)) {
       const cfg = yaml.load(fs.readFileSync(cfgPath, 'utf8'));
-      apiKey = apiKey || expandEnv(cfg?.openai?.api_key) || null;
-      baseURL = baseURL || expandEnv(cfg?.openai?.base_url) || null;
+      apiKey = apiKey || expandEnv(cfg?.google_ai_studio?.api_key) || expandEnv(cfg?.openai?.api_key) || null;
+      baseURL = baseURL || expandEnv(cfg?.google_ai_studio?.base_url) || expandEnv(cfg?.openai?.base_url) || null;
     }
   } catch (e) {
     console.warn('Could not read config file:', e.message);
